@@ -7,7 +7,7 @@
 
 /*
  * 图案 bit0 在最左边。DIN 在 PA7，CLK 在 PA5，CS 在 PA4。
- * matrix 任务让笑脸亮 500 ms、灭 500 ms。
+ * matrix 任务在笑脸和心形之间每 500 ms 切换一次。
  * led 任务每 500 ms 翻转 PC13。motor 任务保持全速正转，便于确认驱动板。
  * 节拍由 FreeRTOS 的 SysTick 提供。
  */
@@ -25,13 +25,26 @@ static const uint8_t k_smile[MATRIX_ROWS] = {
     0x3C, 0x42, 0xA5, 0x81, 0xA5, 0x99, 0x42, 0x3C
 };
 
+/* .##..##.
+ * ########
+ * ########
+ * ########
+ * .######.
+ * ..####..
+ * ...##...
+ * ........
+ */
+static const uint8_t k_heart[MATRIX_ROWS] = {
+    0x66, 0xFF, 0xFF, 0xFF, 0x7E, 0x3C, 0x18, 0x00
+};
+
 static void matrix_task(void *arg)
 {
     (void)arg;
     for (;;) {
         matrix_show(k_smile);
         vTaskDelay(pdMS_TO_TICKS(500));
-        matrix_blank();
+        matrix_show(k_heart);
         vTaskDelay(pdMS_TO_TICKS(500));
     }
 }
